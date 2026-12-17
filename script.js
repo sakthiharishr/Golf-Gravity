@@ -288,6 +288,45 @@ function render(){
 let acc=0,last=performance.now();
 function frame(now){requestAnimationFrame(frame);acc+=Math.min((now-last)/1000,.25);last=now;while(acc>=DT){update(DT);acc-=DT}render()}
 requestAnimationFrame(frame);
+
+/* ---------- input ---------- */
+function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+function chooseLevel(i){if(!unlocked(i)){tone(90,.1);return}menuSel=i;audioOn();startLevel(i,true)}
+cv.addEventListener('pointerdown',e=>{audioOn();cv.focus();const[x,y]=pos(e);
+  if(e.button===2){flip();return}
+  if(S==='MENU'){const c=cards().find(c=>x>=c.x&&x<=c.x+c.w&&y>=c.y&&y<=c.y+c.h);if(c)chooseLevel(c.i);return}
+  if(S==='STORY'){storyNext();return}
+  if(S!=='PLAY'){enter();return}
+  if(!G.ball.rest||G.sink)return;aim={sx:x,sy:y,x,y};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!aim)return;const[x,y]=pos(e);aim.x=x;aim.y=y});
+cv.addEventListener('pointerup',()=>{if(!aim)return;const[vx,vy]=aimVel();aim=null;if(Math.hypot(vx,vy)>60)shoot(vx,vy)});
+cv.addEventListener('pointercancel',()=>aim=null);
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+function enter(){audioOn();
+  if(S==='MENU')chooseLevel(menuSel);else if(S==='STORY')storyNext();
+  else if(S==='RESULT'){if(lvl<LEVELS.length-1){menuSel=lvl+1;startLevel(lvl+1,true)}else startEnding()}}
+function restart(){audioOn();if(S==='MENU'||S==='STORY')return;startLevel(lvl,false)}
+function toMenu(){S='MENU';story=null;aim=null;menuSel=lvl}
+function skip(){if(S==='STORY')storyDone()}
+window.addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(k===' '||k.startsWith('arrow'))e.preventDefault();
+  if(e.repeat)return;
+  if(k==='enter'){enter();return}
+  if(k===' '){if(S==='STORY')enter();else flip();return}
+  if(k==='s'&&S==='STORY'){skip();return}
+  if(k==='l'&&S!=='MENU'){toMenu();return}
+  if(k==='r'){restart();return}
+  if(k==='m'){muted=!muted;return}
+  if(S==='MENU'){const L=LEVELS.length;if(/^[1-9]$/.test(k)&&+k<=L)chooseLevel(+k-1);
+    if(k==='arrowright')menuSel=(menuSel+1)%L;if(k==='arrowleft')menuSel=(menuSel+L-1)%L}
+});
+document.getElementById('bFlip').onclick=()=>{audioOn();flip();cv.focus()};
+document.getElementById('bStart').onclick=()=>{enter();cv.focus()};
+document.getElementById('bRestart').onclick=()=>{restart();cv.focus()};
+document.getElementById('bLevels').onclick=()=>{if(S!=='MENU')toMenu();cv.focus()};
+document.getElementById('bSkip').onclick=()=>{skip();cv.focus()};
+
 /* ---------- audio ---------- */
 let AC=null;
 function audioOn(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}
