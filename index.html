@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golf Gravity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Barlow:ital,wght@0,400;0,600;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Golf Gravity</h1>
+  <p>Five holes in orbit. One broken gravity generator. Flip the world to sink the ball.</p>
+</header>
+<section class="case">
+  <div class="frame">
+    <canvas id="cv" width="1280" height="720" tabindex="0" aria-label="Golf Gravity game. Press Enter to start."></canvas>
+    <div class="bar">
+      <button id="bFlip" class="flip">⇅ Flip gravity (Space)</button>
+      <button id="bStart">Start / continue (Enter)</button>
+      <button id="bRestart" class="alt">Restart hole (R)</button>
+      <button id="bLevels" class="alt">Holes (L)</button>
+      <button id="bSkip" class="alt">Skip cutscene (S)</button>
+    </div>
+  </div>
+</section>
+
+<section class="help">
+  <div>
+    <h2>The story</h2>
+    <p>Moonbase Fairway, the only golf course in orbit, hosts the Galactic Open tomorrow. But tonight its gravity generator is glitching. Captain <b>Juno</b> and her AI caddie <b>ORBIT</b> must sink all five holes; each one re-syncs a gravity ring.</p>
+  </div>
+  <div>
+    <h2>How to play</h2>
+    <p><b>Press on the course, drag back like a slingshot, and let go.</b> The dotted line shows where the ball will go.</p>
+    <p><b>Flip gravity</b> at any moment, even mid-air, to roll along the ceiling or drop onto the floor. There's no game over: just sink the ball.</p>
+  </div>
+  <div>
+    <h2>Controls</h2>
+    <ul>
+      <li>Drag and release to shoot (mouse or touch).</li>
+      <li><kbd>Space</kbd>, right-click or the purple button flips gravity.</li>
+      <li><kbd>Enter</kbd> continues, <kbd>S</kbd> skips a cutscene, <kbd>R</kbd> restarts the hole, <kbd>L</kbd> opens holes, <kbd>M</kbd> mutes.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Stars</h2>
+    <p>★ Sink it. ★★ Make par. ★★★ Beat par (birdie or better). Leaving the course costs one stroke and puts the ball back where you last shot from.</p>
+  </div>
+</section>
+
+<script src="script.js"></script>
+</body>
+</html>
