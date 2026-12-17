@@ -27,4 +27,52 @@ const LEVELS=[
   solids:[...SIDES,ceil([[1280,CEIL],[700,CEIL],[700,330],[650,330],[650,CEIL]].slice(1)),floor([[380,FLOOR],[450,555],[520,FLOOR],[1060,FLOOR],[1060,FLOOR+34],[1102,FLOOR+34],[1102,FLOOR]])],cup:{x:1060,y:FLOOR,w:42,h:34,up:false},
   tip:'Gravity flips by itself every 3 seconds. Watch the storm meter!'}
 ];
+
+/* ---------- story: T title, N narrator, J Juno, O ORBIT ---------- */
+const STORY=[
+ [['T','Hole 1','First Swing'],
+  ['N','Moonbase Fairway: the only golf course in orbit. Tomorrow it hosts the Galactic Open.'],
+  ['N','But tonight, the station’s gravity generator has started to glitch.'],
+  ['O','Good evening, Captain Juno! I am ORBIT, your caddie. Bad news: gravity is… unstable.'],
+  ['J','Unstable how, ORBIT?'],
+  ['O','Each hole you sink re-syncs one of five gravity rings. Sink all five and the generator is fixed.'],
+  ['O','First, the basics. Press on the course, drag back, and let go. The dots show the ball’s path.'],
+  ['J','Like a slingshot. Easy.']],
+ [['T','Hole 2','Looking Up'],
+  ['O','Hole two. The cup is… on the ceiling. Please do not panic.'],
+  ['J','How am I supposed to putt UP?'],
+  ['O','Press Space, or the purple Flip button. Gravity reverses, even while the ball is flying.'],
+  ['J','Golf is weird in space.']],
+ [['T','Hole 3','The Wall'],
+  ['N','A maintenance wall blocks the fairway, almost to the ceiling.'],
+  ['O','Suggestion: flip up, roll along the ceiling over the wall, then flip back down near the hole.'],
+  ['J','Ceiling golf. My new favourite sport.']],
+ [['T','Hole 4','The Vault'],
+  ['N','Hole four is sealed inside a maintenance vault.'],
+  ['O','The vault opens with a switch… which is on the ceiling, of course.'],
+  ['J','So: hit the switch first, then go for the cup. A two-part puzzle.'],
+  ['O','Precisely. I would applaud, but I have no hands.']],
+ [['T','Hole 5','Gravity Storm'],
+  ['N','Alarms. The generator surges. Gravity starts flipping on its own.'],
+  ['O','Warning! Gravity will flip every 3 seconds. Watch the storm meter and time your shot.'],
+  ['J','Last hole, ORBIT. Let’s bring it home.']]
+];
+const ENDING=[
+ ['T','Epilogue','Gravity Restored'],
+ ['N','The ball drops. All five gravity rings glow green, and the generator settles into a steady hum.'],
+ ['O','Gravity stable. Captain, you saved the Galactic Open!'],
+ ['J','Think they’ll let me play in it?'],
+ ['O','I already signed you up. Tee time: nine a.m. I also ordered you a trophy shelf.'],
+ ['J','ORBIT!'],
+ ['T','The End','Thanks for playing Golf Gravity']
+];
+const OOB_LINES=['Out of bounds! +1 stroke. The ball is back where you shot from.'];
+
+/* ---------- progress ---------- */
+let prog={stars:[],best:[]};
+try{const p=JSON.parse(localStorage.getItem('gg-prog')||'null');if(p&&p.stars)prog=p}catch(e){}
+const save=()=>{try{localStorage.setItem('gg-prog',JSON.stringify(prog))}catch(e){}};
+const unlocked=i=>i===0||(prog.stars[i-1]||0)>0;
+
+let S='MENU',lvl=0,G=null,menuSel=0,story=null,aim=null,muted=false;
 }
