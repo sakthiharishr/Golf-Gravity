@@ -251,6 +251,43 @@ function overlay(head,lines,cta,starsN){
   if(starsN){y+=64;for(let k=0;k<3;k++)label('★',W/2-70+k*70,y,k<starsN?'#ffd36b':'#28345a',58,'center',700);y+=10}
   lines.forEach((s,i)=>label(s,W/2,y+60+i*34,'#cdd6ee',22,'center',500));if(cta)label(cta,W/2,y+60+lines.length*34+46,'#6ff0a0',26,'center',700);
 }
+const cards=()=>LEVELS.map((L,i)=>({x:70+i*232,y:320,w:212,h:270,i}));
+function drawMenu(){
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a0f24');g.addColorStop(1,'#1a2350');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  stars.forEach(([x,y,r])=>{ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(x,y,r,r)});
+  const eg=ctx.createRadialGradient(1080,820,40,1080,880,380);eg.addColorStop(0,'#5ab0ff');eg.addColorStop(1,'#0b2a5a');ctx.fillStyle=eg;ctx.beginPath();ctx.arc(1080,900,380,0,7);ctx.fill();
+  title('GOLF GRAVITY',W/2,130,'#e6ecfa',64);
+  label('Five holes in orbit. One broken gravity generator.',W/2,184,'#cdd6ee',25,'center',500);
+  const total=prog.stars.reduce((a,b)=>a+(b||0),0);label(`Pick a hole  ·  ★ ${total}/15`,W/2,268,'#6ff0a0',27,'center',700);
+  cards().forEach(({x,y,w,h,i})=>{const L=LEVELS[i],on=i===menuSel,open=unlocked(i),st=prog.stars[i]||0;
+    ctx.fillStyle=on?'#1e2a4c':'rgba(14,20,40,.93)';rr(x,y,w,h,12);ctx.fill();ctx.strokeStyle=on?L.col:'#28345a';ctx.lineWidth=on?3:1.5;ctx.stroke();
+    ctx.fillStyle=open?L.col:'#28345a';rr(x,y,w,8,4);ctx.fill();
+    title(L.key,x+w/2,y+58,open?L.col:'#4f5b78',22);label(L.name,x+w/2,y+92,open?'#e6ecfa':'#4f5b78',22,'center',700);
+    if(!open){ctx.strokeStyle='#4f5b78';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x+w/2,y+146,14,Math.PI,0);ctx.stroke();ctx.fillStyle='#4f5b78';rr(x+w/2-22,y+146,44,36,6);ctx.fill();
+      label(`Sink ${LEVELS[i-1].key} to unlock`,x+w/2,y+232,'#4f5b78',17);return}
+    const f=['Learn to shoot','Ceiling cup: flip!','Ride the ceiling','Switch, then cup','Gravity flips itself'][i];
+    label(f,x+w/2,y+140,'#cdd6ee',18);label(`Par ${L.par}`,x+w/2,y+170,'#9aa6c4',17,'center',500);
+    for(let k=0;k<3;k++)label('★',x+w/2-30+k*30,y+232,k<st?'#ffd36b':'#28345a',28,'center',700);
+    label(prog.best[i]?`Best ${prog.best[i]} pts`:'Not played',x+w/2,y+258,prog.best[i]?'#6ff0a0':'#4f5b78',15);
+  });
+  label('Click a hole or press 1–5 · ← → and Enter also work',W/2,640,'#cdd6ee',20,'center',500);
+}
+function render(){
+  ctx.save();if(G&&G.shake>0)ctx.translate(rnd(-4,4),rnd(-4,4));
+  if(S==='MENU'){drawMenu();ctx.restore();return}
+  drawBack();drawCourse();drawBall();
+  if(S==='STORY'){if(G.ending){ctx.fillStyle='rgba(6,10,24,.5)';ctx.fillRect(0,0,W,90);drawRings(W/2-56,46,5)}drawStory();ctx.restore();return}
+  drawHUD();
+  if(S==='RESULT'){const last=lvl===LEVELS.length-1;
+    overlay(G.label,[`${G.c.key} · ${G.strokes} stroke${G.strokes>1?'s':''} (par ${G.c.par}) · ${G.flips} flip${G.flips===1?'':'s'} · ${G.time.toFixed(1)} s`,`Score ${G.score}${G.newBest?'  ·  NEW BEST!':''}  ·  gravity ring ${lvl+1}/5 synced`],
+      last?'Enter to see if the Open is saved':`Enter for ${LEVELS[lvl+1].key} · R to replay · L for holes`,G.stars)}
+  ctx.restore();
+}
+
+/* ---------- loop ---------- */
+let acc=0,last=performance.now();
+function frame(now){requestAnimationFrame(frame);acc+=Math.min((now-last)/1000,.25);last=now;while(acc>=DT){update(DT);acc-=DT}render()}
+requestAnimationFrame(frame);
 /* ---------- audio ---------- */
 let AC=null;
 function audioOn(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}
