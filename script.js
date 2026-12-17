@@ -160,6 +160,42 @@ function storyNext(){
   story.idx++;story.ch=0;tone(1200,.04);if(story.idx>=story.lines.length)storyDone();
 }
 function storyDone(){if(story.after==='play'){loadLevel(lvl);S='PLAY'}else{S='MENU';G=null;menuSel=LEVELS.length-1}story=null}
+
+/* ---------- drawing ---------- */
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function label(s,x,y,c,sz,al='center',w=600,fam='Barlow'){ctx.fillStyle=c;ctx.font=`${w} ${sz}px ${fam},sans-serif`;ctx.textAlign=al;ctx.fillText(s,x,y)}
+const title=(s,x,y,c,sz,al='center')=>label(s,x,y,c,sz,al,800,'Orbitron');
+function wrap(s,x,y,maxW,lh,c,sz,style=''){ctx.font=`${style} 500 ${sz}px Barlow,sans-serif`;ctx.fillStyle=c;ctx.textAlign='left';
+  let line='',yy=y;for(const wd of s.split(' ')){const t=line?line+' '+wd:wd;if(ctx.measureText(t).width>maxW&&line){ctx.fillText(line,x,yy);line=wd;yy+=lh}else line=t}ctx.fillText(line,x,yy)}
+const stars=Array.from({length:110},()=>[Math.random()*W,Math.random()*H,Math.random()*1.5+.3]);
+function drawBack(){
+  const up=G.grav<0;const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,up?'#1a1440':'#0c1630');g.addColorStop(1,up?'#2c1a50':'#14204a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // station window with Earth
+  ctx.save();rr(330,175,620,330,40);ctx.clip();ctx.fillStyle='#050816';ctx.fillRect(330,175,620,330);
+  stars.forEach(([x,y,r])=>{ctx.globalAlpha=.4+.4*Math.sin(x+G.anim);ctx.fillStyle='#fff';ctx.fillRect(x,y,r,r)});ctx.globalAlpha=1;
+  const ex=820,ey=520,er=230;const eg=ctx.createRadialGradient(ex-60,ey-80,20,ex,ey,er);eg.addColorStop(0,'#5ab0ff');eg.addColorStop(.7,'#1d5fb0');eg.addColorStop(1,'#0b2a5a');ctx.fillStyle=eg;ctx.beginPath();ctx.arc(ex,ey,er,0,7);ctx.fill();
+  ctx.fillStyle='rgba(80,170,90,.7)';[[760,380,60,30],[850,430,50,40],[700,460,40,24]].forEach(([x,y,a,b])=>{ctx.beginPath();ctx.ellipse(x,y,a,b,.4,0,7);ctx.fill()});
+  ctx.strokeStyle='rgba(150,210,255,.5)';ctx.lineWidth=6;ctx.beginPath();ctx.arc(ex,ey,er+3,0,7);ctx.stroke();ctx.restore();
+  ctx.strokeStyle='#3a4670';ctx.lineWidth=10;rr(330,175,620,330,40);ctx.stroke();
+  // gravity arrows on wall panels
+  const col=up?'rgba(181,140,255,.22)':'rgba(111,240,160,.16)';ctx.fillStyle=col;
+  [[150,330],[1130,330]].forEach(([x,y])=>{rr(x-60,y-110,120,220,14);ctx.fill();ctx.save();ctx.translate(x,y+((G.anim*40)%40-20)*(up?-1:1));ctx.scale(1,up?-1:1);ctx.fillStyle=up?'rgba(181,140,255,.6)':'rgba(111,240,160,.5)';
+    for(let k=-1;k<=1;k++){ctx.beginPath();ctx.moveTo(-22,k*50-12);ctx.lineTo(0,k*50+12);ctx.lineTo(22,k*50-12);ctx.lineTo(22,k*50-2);ctx.lineTo(0,k*50+22);ctx.lineTo(-22,k*50-2);ctx.fill()}ctx.restore();ctx.fillStyle=col});
+}
+function drawCourse(){
+  const up=G.grav<0,edge=up?'#b58cff':'#6ff0a0';
+  G.c.solids.forEach((poly,i)=>{if(i<2)return;ctx.beginPath();poly.forEach(([x,y],k)=>k?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();
+    const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1e2a4c');g.addColorStop(1,'#16203c');ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=3;ctx.stroke()});
+  // cup and flag
+  const cp=G.c.cup;ctx.fillStyle='#05070f';ctx.fillRect(cp.x,cp.y,cp.w,cp.h);
+  const fx=cp.x+cp.w/2,fy=cp.up?cp.y+cp.h:cp.y,dir=cp.up?1:-1;ctx.strokeStyle='#e6ecfa';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(fx,fy+dir*70);ctx.stroke();
+  ctx.fillStyle='#ff6f91';ctx.beginPath();ctx.moveTo(fx,fy+dir*70);ctx.lineTo(fx+30,fy+dir*(62-Math.sin(G.anim*4)*3));ctx.lineTo(fx,fy+dir*52);ctx.fill();
+  // gates and switches
+  G.gates.forEach(g=>{if(g.open)return;ctx.beginPath();g.poly.forEach(([x,y],k)=>k?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle='#ffb36b';ctx.globalAlpha=.85;ctx.fill();ctx.globalAlpha=1;
+    ctx.fillStyle='#3a2a10';for(let x=g.poly[0][0]+8;x<g.poly[1][0]-8;x+=26)ctx.fillRect(x,g.poly[0][1]+3,12,8)});
+  G.sw.forEach(s=>{ctx.fillStyle=s.on?'#6ff0a0':'#ffd36b';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=s.on?6:16;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();ctx.shadowBlur=0;
+    ctx.fillStyle='#1a1a1a';ctx.fillRect(s.x-6,s.y-2,12,4);if(!s.on)label('SWITCH',s.x,s.y+38,'#ffd36b',14,'center',700)});
+}
 /* ---------- audio ---------- */
 let AC=null;
 function audioOn(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}
