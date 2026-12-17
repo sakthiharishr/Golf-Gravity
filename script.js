@@ -120,4 +120,36 @@ function flip(){
   if(S!=='PLAY'||G.ended)return;G.grav*=-1;G.flips++;G.ball.rest=false;G.ball.restT=0;G.flash=.3;tone(G.grav>0?330:660,.15,'sine');
 }
 function float(x,y,text,col){G.fx.push({x,y,text,col,t:0})}
+
+/* ---------- update ---------- */
+function update(dt){
+  if(!G)return;G.anim+=dt;
+  if(S==='STORY'){const ln=story.lines[story.idx];if(ln)story.ch=Math.min(ln[0]==='T'?99:ln[1].length,story.ch+dt*48);return}
+  if(S!=='PLAY')return;
+  G.t+=dt;G.flash=Math.max(0,(G.flash||0)-dt);G.shake=Math.max(0,G.shake-dt);
+  if(G.sink>0){G.sink+=dt;if(G.sink>.9)win();return}
+  if(G.storm){G.stormT-=dt;if(G.stormT<=0){G.stormT=G.storm;G.grav*=-1;G.ball.rest=false;G.ball.restT=0;G.flash=.4;G.shake=.2;tone(120,.25,'sawtooth');float(W/2,170,'STORM FLIP!','#ff6f91')}}
+  const b=G.ball;
+  if(!b.rest){
+    const r=stepBall(b,G.grav,G.segs,dt);if(r.impact>140)tone(180+Math.min(400,r.impact/3),.04,'square');
+    b.trail.push([b.x,b.y]);if(b.trail.length>18)b.trail.shift();
+    if(r.ground&&Math.hypot(b.vx,b.vy)<14){b.restT+=dt;if(b.restT>.35){b.rest=true;b.vx=b.vy=0;b.trail=[]}}else b.restT=0;
+  }
+  // switches
+  for(const s of G.sw){if(s.on||Math.hypot(s.x-b.x,s.y-b.y)>s.r+BR)continue;s.on=true;const g=G.gates.find(q=>q.id===s.gate);if(g){g.open=true;segs()}
+    float(s.x,s.y+50,'Switch on: vault open!','#ffd36b');chime([660,880,1100])}
+  // cup
+  const cp=G.c.cup;if(b.x>cp.x&&b.x<cp.x+cp.w&&b.y>cp.y-2&&b.y<cp.y+cp.h+2&&Math.hypot(b.vx,b.vy)<450){
+    b.vx=b.vy=0;b.x=cp.x+cp.w/2;b.y=cp.up?cp.y+BR:cp.y+cp.h-BR;G.sink=.01;chime([523,659,784,1046]);return}
+  // out of bounds
+  if(b.x<-30||b.x>W+30||b.y<-30||b.y>H+30){G.strokes++;Object.assign(b,{x:G.last.x,y:G.last.y,vx:0,vy:0,rest:true,trail:[]});G.grav=G.last.g;float(W/2,200,'Out of bounds: +1 stroke','#ff8fa3');tone(140,.2)}
+  G.fx=G.fx.filter(f=>(f.t+=dt)<1.6);
+}
+const NAMES=d=>({'-3':'Albatross!','-2':'Eagle!','-1':'Birdie!','0':'Par','1':'Bogey','2':'Double bogey'})[d]||(d<-3?'Incredible!':'Holed out');
+function win(){
+  if(G.ended)return;G.ended=true;G.time=G.t;const c=G.c,d=G.strokes-c.par;
+  G.stars=d<0?3:d===0?2:1;G.label=G.strokes===1?'Hole in one!':NAMES(d);
+  G.score=Math.max(100,1000-(G.strokes-1)*120-Math.floor(G.t)*4);G.newBest=!(prog.best[lvl]>=G.score);
+  prog.stars[lvl]=Math.max(prog.stars[lvl]||0,G.stars);prog.best[lvl]=Math.max(prog.best[lvl]||0,G.score);save();S='RESULT';
+}
 }
