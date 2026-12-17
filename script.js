@@ -207,6 +207,33 @@ function drawBall(){
     const pw=Math.min(1,Math.hypot(vx,vy)/(MAX_PULL*POWER));ctx.fillStyle='rgba(10,15,30,.7)';rr(b.x-40,b.y+(G.grav>0?24:-36),80,12,6);ctx.fill();ctx.fillStyle=pw>.85?'#ff6f91':'#ffd36b';rr(b.x-38,b.y+(G.grav>0?26:-34),76*pw,8,4);ctx.fill()}}
 }
 function aimVel(){let dx=aim.sx-aim.x,dy=aim.sy-aim.y;const l=Math.hypot(dx,dy);if(l>MAX_PULL){dx*=MAX_PULL/l;dy*=MAX_PULL/l}return[dx*POWER,dy*POWER]}
+function drawRings(x,y,done){for(let k=0;k<5;k++){const on=k<done;ctx.strokeStyle=on?'#6ff0a0':'#3a4670';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x+k*28,y,9,0,7);ctx.stroke();if(on){ctx.fillStyle='rgba(111,240,160,.4)';ctx.fill()}}}
+function drawHUD(){
+  ctx.fillStyle='rgba(6,10,24,.78)';ctx.fillRect(0,0,W,52);
+  title(`${G.c.key}`,16,34,G.c.col,20,'left');label(G.c.name,124,34,'#e6ecfa',21,'left');
+  label(`Strokes ${G.strokes}  ·  Par ${G.c.par}`,560,34,G.strokes<=G.c.par?'#e6ecfa':'#ffb36b',21);
+  const up=G.grav<0;ctx.fillStyle=up?'#b58cff':'#6ff0a0';rr(720,12,150,30,15);ctx.fill();label(up?'⇅ Gravity UP':'⇅ Gravity DOWN',795,33,'#0a0f1e',17,'center',700);
+  label('Rings',920,34,'#9aa6c4',17,'left');drawRings(980,28,G.ending?5:lvl);
+  if(G.storm){const p=G.stormT/G.storm;ctx.fillStyle='#28345a';rr(1130,18,130,16,8);ctx.fill();ctx.fillStyle=p<.3?'#ff6f91':'#ffb36b';rr(1130,18,130*p,16,8);ctx.fill();label('storm',1195,49,'#ff9ab0',12,'center',700)}
+  if(G.c.tip&&G.strokes===0&&!aim){ctx.font='600 20px Barlow,sans-serif';const tw=ctx.measureText(G.c.tip).width+40;ctx.fillStyle='rgba(6,10,24,.8)';rr(W/2-tw/2,64,tw,40,10);ctx.fill();label(G.c.tip,W/2,91,'#e6ecfa',20)}
+  if(G.flash>0){ctx.fillStyle=`rgba(${G.grav<0?'181,140,255':'111,240,160'},${G.flash*.25})`;ctx.fillRect(0,0,W,H)}
+  G.fx.forEach(f=>{ctx.globalAlpha=clamp(1.6-f.t,0,1);title(f.text,f.x,f.y-f.t*25,f.col,20);ctx.globalAlpha=1});
+}
+function portrait(who,x,y,r){
+  ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.clip();ctx.fillStyle=who==='J'?'#1d2c5a':'#13263a';ctx.fillRect(x-r,y-r,2*r,2*r);
+  const talk=Math.sin(G.anim*18)>0&&story&&story.ch<(story.lines[story.idx]?.[1]?.length||0);
+  if(who==='J'){ctx.fillStyle='#e8ecf4';ctx.beginPath();ctx.ellipse(x,y+r*.95,r*.9,r*.55,0,0,7);ctx.fill();ctx.fillStyle='#ff6f91';ctx.fillRect(x-r*.6,y+r*.62,r*.25,r*.12);
+    ctx.fillStyle='#dfe6f2';ctx.beginPath();ctx.arc(x,y-r*.02,r*.62,0,7);ctx.fill();ctx.fillStyle='#1a2140';ctx.beginPath();ctx.arc(x,y-r*.02,r*.5,0,7);ctx.fill();
+    ctx.fillStyle='#b07a58';ctx.beginPath();ctx.ellipse(x,y+r*.05,r*.34,r*.4,0,0,7);ctx.fill();ctx.fillStyle='#3a2216';ctx.beginPath();ctx.ellipse(x,y-r*.24,r*.36,r*.18,0,Math.PI,0);ctx.fill();
+    ctx.fillStyle='rgba(255,200,120,.55)';ctx.beginPath();ctx.ellipse(x,y-r*.42,r*.44,r*.14,0,Math.PI,0);ctx.fill();
+    ctx.fillStyle='#222';ctx.beginPath();ctx.arc(x-r*.13,y,r*.045,0,7);ctx.arc(x+r*.13,y,r*.045,0,7);ctx.fill();
+    ctx.strokeStyle='#6a3a2a';ctx.lineWidth=2;ctx.beginPath();talk?ctx.ellipse(x,y+r*.22,r*.07,r*.05,0,0,7):ctx.arc(x,y+r*.16,r*.09,.2,Math.PI-.2);ctx.stroke();
+  }else{const by=y+Math.sin(G.anim*3)*3;ctx.fillStyle='#e9eef8';ctx.beginPath();ctx.arc(x,by,r*.58,0,7);ctx.fill();ctx.fillStyle='#c5cfe2';ctx.beginPath();ctx.arc(x+r*.1,by+r*.1,r*.5,0,7);ctx.fill();
+    ctx.fillStyle='#0e1530';ctx.beginPath();ctx.arc(x,by-r*.04,r*.28,0,7);ctx.fill();ctx.fillStyle=talk?'#ffd36b':'#6ff0a0';ctx.beginPath();ctx.arc(x,by-r*.04,r*.15,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x+r*.05,by-r*.1,r*.05,0,7);ctx.fill();
+    ctx.strokeStyle='#c5cfe2';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,by-r*.58);ctx.lineTo(x,by-r*.8);ctx.stroke();ctx.fillStyle='#ff6f91';ctx.beginPath();ctx.arc(x,by-r*.82,r*.07,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(111,240,160,.6)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,by+r*.62,r*.4,r*.08,0,0,7);ctx.stroke()}
+  ctx.restore();ctx.strokeStyle=who==='J'?'#ff6f91':'#6ff0a0';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();
+}
 /* ---------- audio ---------- */
 let AC=null;
 function audioOn(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}
