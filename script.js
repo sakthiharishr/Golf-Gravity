@@ -88,4 +88,26 @@ function loadLevel(i){
 }
 function startLevel(i,withStory){loadLevel(i);if(withStory){story={lines:STORY[i],idx:0,ch:0,after:'play'};S='STORY'}else S='PLAY'}
 function startEnding(){G.ending=true;story={lines:ENDING,idx:0,ch:0,after:'menu'};S='STORY'}
+
+/* ---------- physics (circle vs segment, sub-stepped) ---------- */
+function stepBall(b,g,segList,dt,sim){
+  const n=6,h=dt/n;let ground=false,impact=0;
+  for(let s=0;s<n;s++){
+    b.vy+=GRAV*g*h;const sp=Math.hypot(b.vx,b.vy);if(sp>MAXV){b.vx*=MAXV/sp;b.vy*=MAXV/sp}
+    b.x+=b.vx*h;b.y+=b.vy*h;
+    for(const[a,c]of segList){
+      const abx=c[0]-a[0],aby=c[1]-a[1],t=clamp(((b.x-a[0])*abx+(b.y-a[1])*aby)/((abx*abx+aby*aby)||1),0,1),px=a[0]+abx*t,py=a[1]+aby*t;
+      let dx=b.x-px,dy=b.y-py;const d=Math.hypot(dx,dy);if(d>=BR||d<1e-6)continue;
+      const nx=dx/d,ny=dy/d;b.x=px+nx*BR;b.y=py+ny*BR;const vn=b.vx*nx+b.vy*ny;
+      if(vn<0){const tx=b.vx-nx*vn,ty=b.vy-ny*vn,bounce=-vn>BMIN?REST:0,keep=Math.max(0,1-ROLLF*h);b.vx=tx*keep-nx*vn*bounce;b.vy=ty*keep-ny*vn*bounce;impact=Math.max(impact,-vn)}
+      if(ny*g<-.3)ground=true;
+    }
+  }
+  return{ground,impact};
+}
+function preview(vx,vy){
+  const b={x:G.ball.x,y:G.ball.y,vx,vy},pts=[];
+  for(let i=0;i<75;i++){const r=stepBall(b,G.grav,G.segs,DT);if(i%3===0)pts.push([b.x,b.y]);if(r.impact>80)break}
+  return pts;
+}
 }
