@@ -82,7 +82,7 @@ function segs(){const out=[];const add=poly=>{for(let i=0;i<poly.length;i++)out.
   G.c.solids.forEach(add);G.gates.forEach(g=>{if(!g.open)add(g.poly)});G.segs=out}
 function loadLevel(i){
   lvl=i;const c=LEVELS[i];
-  G={c,t:0,anim:0,ended:false,fx:[],shake:0,strokes:0,flips:0,grav:1,
+  G={c,t:0,anim:0,ended:false,fx:[],pts:[],shake:0,strokes:0,flips:0,grav:1,
      ball:{x:c.start[0],y:c.start[1],vx:0,vy:0,rest:true,restT:0,trail:[]},last:{x:c.start[0],y:c.start[1],g:1},
      gates:(c.gates||[]).map(g=>({...g,open:false})),sw:(c.switches||[]).map(s=>({...s,on:false})),
      storm:c.storm||0,stormT:c.storm||0,sink:0,ending:false};
@@ -122,6 +122,7 @@ function flip(){
   if(S!=='PLAY'||G.ended)return;G.grav*=-1;G.flips++;G.ball.rest=false;G.ball.restT=0;G.flash=.3;tone(G.grav>0?330:660,.15,'sine');
 }
 function float(x,y,text,col){G.fx.push({x,y,text,col,t:0})}
+function burst(x,y,col,n=16){for(let i=0;i<n;i++){const a=Math.PI*2*i/n+rnd(-.2,.2),sp=rnd(90,240);G.pts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,col,t:0,life:rnd(.4,.8)})}}
 
 /* ---------- update ---------- */
 function update(dt){
@@ -139,13 +140,14 @@ function update(dt){
   }
   // switches
   for(const s of G.sw){if(s.on||Math.hypot(s.x-b.x,s.y-b.y)>s.r+BR)continue;s.on=true;const g=G.gates.find(q=>q.id===s.gate);if(g){g.open=true;segs()}
-    float(s.x,s.y+50,'Switch on: vault open!','#ffd36b');chime([660,880,1100])}
+    float(s.x,s.y+50,'Switch on: vault open!','#ffd36b');burst(s.x,s.y,'#ffd36b',14);chime([660,880,1100])}
   // cup
   const cp=G.c.cup;if(b.x>cp.x&&b.x<cp.x+cp.w&&b.y>cp.y-2&&b.y<cp.y+cp.h+2&&Math.hypot(b.vx,b.vy)<450){
-    b.vx=b.vy=0;b.x=cp.x+cp.w/2;b.y=cp.up?cp.y+BR:cp.y+cp.h-BR;G.sink=.01;chime([523,659,784,1046]);return}
+    b.vx=b.vy=0;b.x=cp.x+cp.w/2;b.y=cp.up?cp.y+BR:cp.y+cp.h-BR;G.sink=.01;burst(b.x,b.y,G.c.col,22);chime([523,659,784,1046]);return}
   // out of bounds
   if(b.x<-30||b.x>W+30||b.y<-30||b.y>H+30){G.strokes++;Object.assign(b,{x:G.last.x,y:G.last.y,vx:0,vy:0,rest:true,restT:0,trail:[]});G.grav=G.last.g;float(W/2,200,OOB_LINES[0],'#ff8fa3');tone(140,.2)}
   G.fx=G.fx.filter(f=>(f.t+=dt)<1.6);
+  G.pts=G.pts.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;return(p.t+=dt)<p.life});
 }
 const NAMES=d=>({'-3':'Albatross!','-2':'Eagle!','-1':'Birdie!','0':'Par','1':'Bogey','2':'Double bogey'})[d]||(d<-3?'Incredible!':'Holed out');
 function win(){
@@ -226,6 +228,7 @@ function drawHUD(){
   if(G.storm){const p=G.stormT/G.storm;ctx.fillStyle='#28345a';rr(1130,18,130,16,8);ctx.fill();ctx.fillStyle=p<.3?'#ff6f91':'#ffb36b';rr(1130,18,130*p,16,8);ctx.fill();label('storm',1195,49,'#ff9ab0',12,'center',700)}
   if(G.c.tip&&G.strokes===0&&!aim){ctx.font='600 20px Barlow,sans-serif';const tw=ctx.measureText(G.c.tip).width+40;ctx.fillStyle='rgba(6,10,24,.8)';rr(W/2-tw/2,64,tw,40,10);ctx.fill();label(G.c.tip,W/2,91,'#e6ecfa',20)}
   if(G.flash>0){ctx.fillStyle=`rgba(${G.grav<0?'181,140,255':'111,240,160'},${G.flash*.25})`;ctx.fillRect(0,0,W,H)}
+  G.pts.forEach(p=>{ctx.globalAlpha=1-p.t/p.life;ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,3.5,0,7);ctx.fill()});ctx.globalAlpha=1;
   G.fx.forEach(f=>{ctx.globalAlpha=clamp(1.6-f.t,0,1);title(f.text,f.x,f.y-f.t*25,f.col,20);ctx.globalAlpha=1});
 }
 function portrait(who,x,y,r){
