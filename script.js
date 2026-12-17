@@ -75,6 +75,8 @@ const save=()=>{try{localStorage.setItem('gg-prog',JSON.stringify(prog))}catch(e
 const unlocked=i=>i===0||(prog.stars[i-1]||0)>0;
 
 let S='MENU',lvl=0,G=null,menuSel=0,story=null,aim=null,muted=false;
+try{muted=localStorage.getItem('gg-muted')==='1'}catch(e){}
+function toggleMute(){muted=!muted;try{localStorage.setItem('gg-muted',muted?'1':'0')}catch(e){}if(G&&S==='PLAY')float(W/2,130,muted?'Audio muted':'Audio unmuted','#9aa6c4')}
 
 function segs(){const out=[];const add=poly=>{for(let i=0;i<poly.length;i++)out.push([poly[i],poly[(i+1)%poly.length]])};
   G.c.solids.forEach(add);G.gates.forEach(g=>{if(!g.open)add(g.poly)});G.segs=out}
@@ -220,6 +222,7 @@ function drawHUD(){
   label(`Strokes ${G.strokes}  ·  Par ${G.c.par}`,560,34,G.strokes<=G.c.par?'#e6ecfa':'#ffb36b',21);
   const up=G.grav<0;ctx.fillStyle=up?'#b58cff':'#6ff0a0';rr(720,12,150,30,15);ctx.fill();label(up?'⇅ Gravity UP':'⇅ Gravity DOWN',795,33,'#0a0f1e',17,'center',700);
   label('Rings',920,34,'#9aa6c4',17,'left');drawRings(980,28,G.ending?5:lvl);
+  if(muted&&!G.storm)label('🔇 Muted (M)',1195,33,'#9aa6c4',15,'center',600);
   if(G.storm){const p=G.stormT/G.storm;ctx.fillStyle='#28345a';rr(1130,18,130,16,8);ctx.fill();ctx.fillStyle=p<.3?'#ff6f91':'#ffb36b';rr(1130,18,130*p,16,8);ctx.fill();label('storm',1195,49,'#ff9ab0',12,'center',700)}
   if(G.c.tip&&G.strokes===0&&!aim){ctx.font='600 20px Barlow,sans-serif';const tw=ctx.measureText(G.c.tip).width+40;ctx.fillStyle='rgba(6,10,24,.8)';rr(W/2-tw/2,64,tw,40,10);ctx.fill();label(G.c.tip,W/2,91,'#e6ecfa',20)}
   if(G.flash>0){ctx.fillStyle=`rgba(${G.grav<0?'181,140,255':'111,240,160'},${G.flash*.25})`;ctx.fillRect(0,0,W,H)}
@@ -327,7 +330,7 @@ window.addEventListener('keydown',e=>{
   if(k==='s'&&S==='STORY'){skip();return}
   if(k==='l'&&S!=='MENU'){toMenu();return}
   if(k==='r'){restart();return}
-  if(k==='m'){muted=!muted;return}
+  if(k==='m'){toggleMute();return}
   if(S==='MENU'){const L=LEVELS.length;if(/^[1-9]$/.test(k)&&+k<=L)chooseLevel(+k-1);
     if(k==='arrowright')menuSel=(menuSel+1)%L;if(k==='arrowleft')menuSel=(menuSel+L-1)%L}
 });
