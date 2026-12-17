@@ -298,7 +298,10 @@ cv.addEventListener('pointerdown',e=>{audioOn();cv.focus();const[x,y]=pos(e);
   if(S==='STORY'){storyNext();return}
   if(S!=='PLAY'){enter();return}
   if(!G.ball.rest||G.sink)return;aim={sx:x,sy:y,x,y};cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(!aim)return;const[x,y]=pos(e);aim.x=x;aim.y=y});
+cv.addEventListener('pointermove',e=>{const[x,y]=pos(e);
+  if(S==='MENU'&&!aim){const c=cards().find(c=>x>=c.x&&x<=c.x+c.w&&y>=c.y&&y<=c.y+c.h);if(c)menuSel=c.i;cv.style.cursor=c&&unlocked(c.i)?'pointer':'default';return}
+  cv.style.cursor=S==='PLAY'&&G&&G.ball.rest?'grab':'default';
+  if(!aim)return;aim.x=x;aim.y=y;cv.style.cursor='grabbing'});
 cv.addEventListener('pointerup',()=>{if(!aim)return;const[vx,vy]=aimVel();aim=null;if(Math.hypot(vx,vy)>60)shoot(vx,vy)});
 cv.addEventListener('pointercancel',()=>aim=null);
 window.addEventListener('blur',()=>aim=null);
