@@ -75,4 +75,17 @@ const save=()=>{try{localStorage.setItem('gg-prog',JSON.stringify(prog))}catch(e
 const unlocked=i=>i===0||(prog.stars[i-1]||0)>0;
 
 let S='MENU',lvl=0,G=null,menuSel=0,story=null,aim=null,muted=false;
+
+function segs(){const out=[];const add=poly=>{for(let i=0;i<poly.length;i++)out.push([poly[i],poly[(i+1)%poly.length]])};
+  G.c.solids.forEach(add);G.gates.forEach(g=>{if(!g.open)add(g.poly)});G.segs=out}
+function loadLevel(i){
+  lvl=i;const c=LEVELS[i];
+  G={c,t:0,anim:0,ended:false,fx:[],shake:0,strokes:0,flips:0,grav:1,
+     ball:{x:c.start[0],y:c.start[1],vx:0,vy:0,rest:true,restT:0,trail:[]},last:{x:c.start[0],y:c.start[1],g:1},
+     gates:(c.gates||[]).map(g=>({...g,open:false})),sw:(c.switches||[]).map(s=>({...s,on:false})),
+     storm:c.storm||0,stormT:c.storm||0,sink:0,ending:false};
+  segs();aim=null;
+}
+function startLevel(i,withStory){loadLevel(i);if(withStory){story={lines:STORY[i],idx:0,ch:0,after:'play'};S='STORY'}else S='PLAY'}
+function startEnding(){G.ending=true;story={lines:ENDING,idx:0,ch:0,after:'menu'};S='STORY'}
 }
