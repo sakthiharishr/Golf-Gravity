@@ -152,4 +152,9 @@ function win(){
   G.score=Math.max(100,1000-(G.strokes-1)*120-Math.floor(G.t)*4);G.newBest=!(prog.best[lvl]>=G.score);
   prog.stars[lvl]=Math.max(prog.stars[lvl]||0,G.stars);prog.best[lvl]=Math.max(prog.best[lvl]||0,G.score);save();S='RESULT';
 }
+/* ---------- audio ---------- */
+let AC=null;
+function audioOn(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}
+function tone(f,d=.08,type='square'){if(!AC||muted)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=.05;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d+.01)}catch(e){}}
+function chime(fs){if(!AC||muted)return;fs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+i*.12;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.08,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+.4);o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+.45)})}
 }
