@@ -285,6 +285,7 @@ function drawMenu(){
   label('Click a hole or press 1–5 · ← → and Enter also work',W/2,640,'#cdd6ee',20,'center',500);
 }
 function render(){
+  syncButtons();
   ctx.save();if(G&&G.shake>0)ctx.translate(rnd(-4,4),rnd(-4,4));
   if(S==='MENU'){drawMenu();ctx.restore();return}
   drawBack();drawCourse();drawBall();
@@ -337,11 +338,19 @@ window.addEventListener('keydown',e=>{
   if(S==='MENU'){const L=LEVELS.length;if(/^[1-9]$/.test(k)&&+k<=L)chooseLevel(+k-1);
     if(k==='arrowright')menuSel=(menuSel+1)%L;if(k==='arrowleft')menuSel=(menuSel+L-1)%L}
 });
-document.getElementById('bFlip').onclick=()=>{audioOn();flip();cv.focus()};
-document.getElementById('bStart').onclick=()=>{enter();cv.focus()};
-document.getElementById('bRestart').onclick=()=>{restart();cv.focus()};
-document.getElementById('bLevels').onclick=()=>{if(S!=='MENU')toMenu();cv.focus()};
-document.getElementById('bSkip').onclick=()=>{skip();cv.focus()};
+const bFlip=document.getElementById('bFlip'),bStart=document.getElementById('bStart'),bRestart=document.getElementById('bRestart'),bLevels=document.getElementById('bLevels'),bSkip=document.getElementById('bSkip');
+function syncButtons(){
+  bFlip.disabled=S!=='PLAY'||Boolean(G&&G.ended);
+  bStart.disabled=S==='PLAY';
+  bRestart.disabled=S==='MENU'||S==='STORY';
+  bLevels.disabled=S==='MENU';
+  bSkip.disabled=S!=='STORY';
+}
+bFlip.onclick=()=>{audioOn();flip();cv.focus()};
+bStart.onclick=()=>{enter();cv.focus()};
+bRestart.onclick=()=>{restart();cv.focus()};
+bLevels.onclick=()=>{if(S!=='MENU')toMenu();cv.focus()};
+bSkip.onclick=()=>{skip();cv.focus()};
 
 /* ---------- audio ---------- */
 let AC=null;

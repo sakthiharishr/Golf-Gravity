@@ -19,6 +19,7 @@ canvas:focus-visible{box-shadow:0 0 0 3px #6ff0a0}
 .bar button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:0;background:#6ff0a0;color:#0a0f1e;cursor:pointer}
 .bar button.alt{background:#28345a;color:#e6ecfa}
 .bar button.flip{background:#b58cff;color:#0a0f1e}
+.bar button:disabled{opacity:.42;cursor:not-allowed}
 .bar button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .help{max-width:1320px;margin:0 auto;padding:26px max(3vw,12px) 48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:22px 36px}
 .help h2{font-size:20px;margin-bottom:6px}.help p,.help li{color:var(--mut);margin:0 0 6px}.help ul{margin:0;padding-left:1.1em}
