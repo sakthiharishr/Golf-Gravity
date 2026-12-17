@@ -234,6 +234,23 @@ function portrait(who,x,y,r){
     ctx.strokeStyle='rgba(111,240,160,.6)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,by+r*.62,r*.4,r*.08,0,0,7);ctx.stroke()}
   ctx.restore();ctx.strokeStyle=who==='J'?'#ff6f91':'#6ff0a0';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();
 }
+function drawStory(){
+  const ln=story.lines[story.idx];if(!ln)return;
+  ctx.fillStyle='#04060e';ctx.fillRect(0,0,W,56);ctx.fillRect(0,H-56,W,56);label('S · skip',W-20,H-22,'#4f5b78',18,'right');
+  if(ln[0]==='T'){ctx.fillStyle='rgba(4,6,14,.72)';ctx.fillRect(0,0,W,H);ctx.globalAlpha=clamp(story.ch/20,0,1);
+    label(ln[1],W/2,300,LEVELS[Math.min(lvl,4)].col,30,'center',700);title(ln[2],W/2,384,'#e6ecfa',64);ctx.globalAlpha=1;label('Press Enter or click',W/2,470,'#9aa6c4',22,'center',500);return}
+  const txt=ln[1].slice(0,Math.floor(story.ch)),done=story.ch>=ln[1].length;
+  if(ln[0]==='N'){ctx.fillStyle='rgba(4,6,14,.82)';rr(140,520,1000,110,12);ctx.fill();wrap(txt,180,566,920,32,'#e6ecfa',24,'italic')}
+  else{const who=ln[0],name=who==='J'?'Captain Juno · Golfer':'ORBIT · AI Caddie';
+    ctx.fillStyle='rgba(6,10,24,.94)';rr(60,478,1160,170,14);ctx.fill();ctx.strokeStyle=who==='J'?'#ff6f91':'#6ff0a0';ctx.lineWidth=2;ctx.stroke();
+    portrait(who,150,563,66);title(name,240,522,who==='J'?'#ff9ab0':'#6ff0a0',18,'left');wrap(txt,240,562,940,32,'#f0f4ff',24)}
+  if(done&&Math.sin(G.anim*6)>0)label('▸ Enter',W-90,630,'#6ff0a0',22,'center',700);
+}
+function overlay(head,lines,cta,starsN){
+  ctx.fillStyle='rgba(6,10,24,.84)';ctx.fillRect(0,0,W,H);let y=starsN?200:250;title(head,W/2,y,'#e6ecfa',46);
+  if(starsN){y+=64;for(let k=0;k<3;k++)label('★',W/2-70+k*70,y,k<starsN?'#ffd36b':'#28345a',58,'center',700);y+=10}
+  lines.forEach((s,i)=>label(s,W/2,y+60+i*34,'#cdd6ee',22,'center',500));if(cta)label(cta,W/2,y+60+lines.length*34+46,'#6ff0a0',26,'center',700);
+}
 /* ---------- audio ---------- */
 let AC=null;
 function audioOn(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}
