@@ -168,12 +168,18 @@ const title=(s,x,y,c,sz,al='center')=>label(s,x,y,c,sz,al,800,'Orbitron');
 function wrap(s,x,y,maxW,lh,c,sz,style=''){ctx.font=`${style} 500 ${sz}px Barlow,sans-serif`;ctx.fillStyle=c;ctx.textAlign='left';
   let line='',yy=y;for(const wd of s.split(' ')){const t=line?line+' '+wd:wd;if(ctx.measureText(t).width>maxW&&line){ctx.fillText(line,x,yy);line=wd;yy+=lh}else line=t}ctx.fillText(line,x,yy)}
 const stars=Array.from({length:110},()=>[Math.random()*W,Math.random()*H,Math.random()*1.5+.3]);
+const BG_DOWN=ctx.createLinearGradient(0,0,0,H);BG_DOWN.addColorStop(0,'#0c1630');BG_DOWN.addColorStop(1,'#14204a');
+const BG_UP=ctx.createLinearGradient(0,0,0,H);BG_UP.addColorStop(0,'#1a1440');BG_UP.addColorStop(1,'#2c1a50');
+const EARTH_GRAD=ctx.createRadialGradient(760,440,20,820,520,230);EARTH_GRAD.addColorStop(0,'#5ab0ff');EARTH_GRAD.addColorStop(.7,'#1d5fb0');EARTH_GRAD.addColorStop(1,'#0b2a5a');
+const SOLID_GRAD=ctx.createLinearGradient(0,0,0,H);SOLID_GRAD.addColorStop(0,'#1e2a4c');SOLID_GRAD.addColorStop(1,'#16203c');
+const MENU_BG=ctx.createLinearGradient(0,0,0,H);MENU_BG.addColorStop(0,'#0a0f24');MENU_BG.addColorStop(1,'#1a2350');
+const MENU_EARTH=ctx.createRadialGradient(1080,820,40,1080,880,380);MENU_EARTH.addColorStop(0,'#5ab0ff');MENU_EARTH.addColorStop(1,'#0b2a5a');
 function drawBack(){
-  const up=G.grav<0;const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,up?'#1a1440':'#0c1630');g.addColorStop(1,up?'#2c1a50':'#14204a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  const up=G.grav<0;ctx.fillStyle=up?BG_UP:BG_DOWN;ctx.fillRect(0,0,W,H);
   // station window with Earth
   ctx.save();rr(330,175,620,330,40);ctx.clip();ctx.fillStyle='#050816';ctx.fillRect(330,175,620,330);
   stars.forEach(([x,y,r])=>{ctx.globalAlpha=.4+.4*Math.sin(x+G.anim);ctx.fillStyle='#fff';ctx.fillRect(x,y,r,r)});ctx.globalAlpha=1;
-  const ex=820,ey=520,er=230;const eg=ctx.createRadialGradient(ex-60,ey-80,20,ex,ey,er);eg.addColorStop(0,'#5ab0ff');eg.addColorStop(.7,'#1d5fb0');eg.addColorStop(1,'#0b2a5a');ctx.fillStyle=eg;ctx.beginPath();ctx.arc(ex,ey,er,0,7);ctx.fill();
+  const ex=820,ey=520,er=230;ctx.fillStyle=EARTH_GRAD;ctx.beginPath();ctx.arc(ex,ey,er,0,7);ctx.fill();
   ctx.fillStyle='rgba(80,170,90,.7)';[[760,380,60,30],[850,430,50,40],[700,460,40,24]].forEach(([x,y,a,b])=>{ctx.beginPath();ctx.ellipse(x,y,a,b,.4,0,7);ctx.fill()});
   ctx.strokeStyle='rgba(150,210,255,.5)';ctx.lineWidth=6;ctx.beginPath();ctx.arc(ex,ey,er+3,0,7);ctx.stroke();ctx.restore();
   ctx.strokeStyle='#3a4670';ctx.lineWidth=10;rr(330,175,620,330,40);ctx.stroke();
@@ -185,7 +191,7 @@ function drawBack(){
 function drawCourse(){
   const up=G.grav<0,edge=up?'#b58cff':'#6ff0a0';
   G.c.solids.forEach((poly,i)=>{if(i<2)return;ctx.beginPath();poly.forEach(([x,y],k)=>k?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();
-    const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1e2a4c');g.addColorStop(1,'#16203c');ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=3;ctx.stroke()});
+    ctx.fillStyle=SOLID_GRAD;ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=3;ctx.stroke()});
   // cup and flag
   const cp=G.c.cup;ctx.fillStyle='#05070f';ctx.fillRect(cp.x,cp.y,cp.w,cp.h);
   const fx=cp.x+cp.w/2,fy=cp.up?cp.y+cp.h:cp.y,dir=cp.up?1:-1;ctx.strokeStyle='#e6ecfa';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(fx,fy+dir*70);ctx.stroke();
@@ -253,9 +259,9 @@ function overlay(head,lines,cta,starsN){
 }
 const cards=()=>LEVELS.map((L,i)=>({x:70+i*232,y:320,w:212,h:270,i}));
 function drawMenu(){
-  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a0f24');g.addColorStop(1,'#1a2350');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=MENU_BG;ctx.fillRect(0,0,W,H);
   stars.forEach(([x,y,r])=>{ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(x,y,r,r)});
-  const eg=ctx.createRadialGradient(1080,820,40,1080,880,380);eg.addColorStop(0,'#5ab0ff');eg.addColorStop(1,'#0b2a5a');ctx.fillStyle=eg;ctx.beginPath();ctx.arc(1080,900,380,0,7);ctx.fill();
+  ctx.fillStyle=MENU_EARTH;ctx.beginPath();ctx.arc(1080,900,380,0,7);ctx.fill();
   title('GOLF GRAVITY',W/2,130,'#e6ecfa',64);
   label('Five holes in orbit. One broken gravity generator.',W/2,184,'#cdd6ee',25,'center',500);
   const total=prog.stars.reduce((a,b)=>a+(b||0),0);label(`Pick a hole  ·  ★ ${total}/15`,W/2,268,'#6ff0a0',27,'center',700);
