@@ -142,7 +142,7 @@ function update(dt){
   const cp=G.c.cup;if(b.x>cp.x&&b.x<cp.x+cp.w&&b.y>cp.y-2&&b.y<cp.y+cp.h+2&&Math.hypot(b.vx,b.vy)<450){
     b.vx=b.vy=0;b.x=cp.x+cp.w/2;b.y=cp.up?cp.y+BR:cp.y+cp.h-BR;G.sink=.01;chime([523,659,784,1046]);return}
   // out of bounds
-  if(b.x<-30||b.x>W+30||b.y<-30||b.y>H+30){G.strokes++;Object.assign(b,{x:G.last.x,y:G.last.y,vx:0,vy:0,rest:true,trail:[]});G.grav=G.last.g;float(W/2,200,'Out of bounds: +1 stroke','#ff8fa3');tone(140,.2)}
+  if(b.x<-30||b.x>W+30||b.y<-30||b.y>H+30){G.strokes++;Object.assign(b,{x:G.last.x,y:G.last.y,vx:0,vy:0,rest:true,restT:0,trail:[]});G.grav=G.last.g;float(W/2,200,OOB_LINES[0],'#ff8fa3');tone(140,.2)}
   G.fx=G.fx.filter(f=>(f.t+=dt)<1.6);
 }
 const NAMES=d=>({'-3':'Albatross!','-2':'Eagle!','-1':'Birdie!','0':'Par','1':'Bogey','2':'Double bogey'})[d]||(d<-3?'Incredible!':'Holed out');
