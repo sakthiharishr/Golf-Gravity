@@ -152,6 +152,14 @@ function win(){
   G.score=Math.max(100,1000-(G.strokes-1)*120-Math.floor(G.t)*4);G.newBest=!(prog.best[lvl]>=G.score);
   prog.stars[lvl]=Math.max(prog.stars[lvl]||0,G.stars);prog.best[lvl]=Math.max(prog.best[lvl]||0,G.score);save();S='RESULT';
 }
+
+/* ---------- story flow ---------- */
+function storyNext(){
+  const ln=story.lines[story.idx];
+  if(ln&&ln[0]!=='T'&&story.ch<ln[1].length){story.ch=ln[1].length;return}
+  story.idx++;story.ch=0;tone(1200,.04);if(story.idx>=story.lines.length)storyDone();
+}
+function storyDone(){if(story.after==='play'){loadLevel(lvl);S='PLAY'}else{S='MENU';G=null;menuSel=LEVELS.length-1}story=null}
 /* ---------- audio ---------- */
 let AC=null;
 function audioOn(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}
