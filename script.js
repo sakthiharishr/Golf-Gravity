@@ -2,6 +2,8 @@
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const W=1280,H=720,DT=1/60,GRAV=900,MAX_PULL=170,POWER=7,MAXV=1300,BR=10,REST=.42,BMIN=60,ROLLF=1.4;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+const noMotion=()=>reduceMotion&&reduceMotion.matches;
 const CEIL=110,FLOOR=600;
 const SIDES=[[[-40,-40],[0,-40],[0,760],[-40,760]],[[1280,-40],[1320,-40],[1320,760],[1280,760]]];
 const ceil=(extra)=>[[0,-40],[1280,-40],[1280,CEIL],...(extra||[]),[0,CEIL]];
@@ -227,7 +229,7 @@ function drawHUD(){
   if(muted&&!G.storm)label('🔇 Muted (M)',1195,33,'#9aa6c4',15,'center',600);
   if(G.storm){const p=G.stormT/G.storm;ctx.fillStyle='#28345a';rr(1130,18,130,16,8);ctx.fill();ctx.fillStyle=p<.3?'#ff6f91':'#ffb36b';rr(1130,18,130*p,16,8);ctx.fill();label('storm',1195,49,'#ff9ab0',12,'center',700)}
   if(G.c.tip&&G.strokes===0&&!aim){ctx.font='600 20px Barlow,sans-serif';const tw=ctx.measureText(G.c.tip).width+40;ctx.fillStyle='rgba(6,10,24,.8)';rr(W/2-tw/2,64,tw,40,10);ctx.fill();label(G.c.tip,W/2,91,'#e6ecfa',20)}
-  if(G.flash>0){ctx.fillStyle=`rgba(${G.grav<0?'181,140,255':'111,240,160'},${G.flash*.25})`;ctx.fillRect(0,0,W,H)}
+  if(G.flash>0&&!noMotion()){ctx.fillStyle=`rgba(${G.grav<0?'181,140,255':'111,240,160'},${G.flash*.25})`;ctx.fillRect(0,0,W,H)}
   G.pts.forEach(p=>{ctx.globalAlpha=1-p.t/p.life;ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,3.5,0,7);ctx.fill()});ctx.globalAlpha=1;
   G.fx.forEach(f=>{ctx.globalAlpha=clamp(1.6-f.t,0,1);title(f.text,f.x,f.y-f.t*25,f.col,20);ctx.globalAlpha=1});
 }
@@ -286,7 +288,7 @@ function drawMenu(){
 }
 function render(){
   syncButtons();
-  ctx.save();if(G&&G.shake>0)ctx.translate(rnd(-4,4),rnd(-4,4));
+  ctx.save();if(G&&G.shake>0&&!noMotion())ctx.translate(rnd(-4,4),rnd(-4,4));
   if(S==='MENU'){drawMenu();ctx.restore();return}
   drawBack();drawCourse();drawBall();
   if(S==='STORY'){if(G.ending){ctx.fillStyle='rgba(6,10,24,.5)';ctx.fillRect(0,0,W,90);drawRings(W/2-56,46,5)}drawStory();ctx.restore();return}
