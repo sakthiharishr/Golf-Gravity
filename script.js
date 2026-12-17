@@ -110,4 +110,14 @@ function preview(vx,vy){
   for(let i=0;i<75;i++){const r=stepBall(b,G.grav,G.segs,DT);if(i%3===0)pts.push([b.x,b.y]);if(r.impact>80)break}
   return pts;
 }
+
+/* ---------- actions ---------- */
+function shoot(vx,vy){
+  if(S!=='PLAY'||!G.ball.rest)return;G.strokes++;G.last={x:G.ball.x,y:G.ball.y,g:G.grav};
+  Object.assign(G.ball,{vx,vy,rest:false,restT:0});tone(220,.08,'triangle');tone(440,.06)
+}
+function flip(){
+  if(S!=='PLAY'||G.ended)return;G.grav*=-1;G.flips++;G.ball.rest=false;G.ball.restT=0;G.flash=.3;tone(G.grav>0?330:660,.15,'sine');
+}
+function float(x,y,text,col){G.fx.push({x,y,text,col,t:0})}
 }
