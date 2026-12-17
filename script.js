@@ -159,7 +159,7 @@ function storyNext(){
   if(ln&&ln[0]!=='T'&&story.ch<ln[1].length){story.ch=ln[1].length;return}
   story.idx++;story.ch=0;tone(1200,.04);if(story.idx>=story.lines.length)storyDone();
 }
-function storyDone(){if(story.after==='play'){loadLevel(lvl);S='PLAY'}else{S='MENU';G=null;menuSel=LEVELS.length-1}story=null}
+function storyDone(){if(story.after==='play'){S='PLAY';aim=null}else{S='MENU';G=null;menuSel=LEVELS.length-1}story=null}
 
 /* ---------- drawing ---------- */
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
@@ -301,6 +301,7 @@ cv.addEventListener('pointerdown',e=>{audioOn();cv.focus();const[x,y]=pos(e);
 cv.addEventListener('pointermove',e=>{if(!aim)return;const[x,y]=pos(e);aim.x=x;aim.y=y});
 cv.addEventListener('pointerup',()=>{if(!aim)return;const[vx,vy]=aimVel();aim=null;if(Math.hypot(vx,vy)>60)shoot(vx,vy)});
 cv.addEventListener('pointercancel',()=>aim=null);
+window.addEventListener('blur',()=>aim=null);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 function enter(){audioOn();
   if(S==='MENU')chooseLevel(menuSel);else if(S==='STORY')storyNext();
